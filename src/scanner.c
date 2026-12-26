@@ -53,7 +53,10 @@ typedef char Delimiter;
 typedef Array(Delimiter) Stack;
 
 static inline void stack_push(Stack *stack, char chr, bool triple, uint8_t prefix_len) {
-  if (stack->size + 1 >= TREE_SITTER_SERIALIZATION_BUFFER_SIZE) abort();
+  // skyline patch (binary-skyline#1615). Upstream called abort() on a full list,
+  // which ends the process: 512 strings open in each other were enough. The push is
+  // now left out, so the tree is wrong that deep inside and nowhere else.
+  if (stack->size + 1 >= TREE_SITTER_SERIALIZATION_BUFFER_SIZE) return;
   array_push(stack, (Delimiter)(triple ? (chr + 1) : chr));
   array_push(stack, (Delimiter)prefix_len);
 }
